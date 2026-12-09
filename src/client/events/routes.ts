@@ -1,4 +1,4 @@
-import { authGuard, defineListener } from '@sidekick-coder/zenith-kit/client'
+import { guard, defineListener } from '@sidekick-coder/zenith-kit/client'
 import type { DefineComponent } from 'vue'
 import { h } from 'vue'
 import Root from '../Root.vue'
@@ -15,7 +15,7 @@ export default defineListener('router:registered', ({ router }) => {
         files: pages,
         strip: ['pages'],
         prefix: '/auth',
-        layout: 'admin',
-        guards: [authGuard],
+        layout: 'auth',
+        guards: [guard('authenticated')],
     })
 })

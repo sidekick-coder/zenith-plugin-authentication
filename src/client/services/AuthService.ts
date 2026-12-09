@@ -1,0 +1,33 @@
+import { fetcher } from '@sidekick-coder/zenith-kit/client'
+import type { UserSchema } from '#shared/schemas/userSchema.ts'
+
+interface LogoutOptions {
+    redirect?: string
+}
+
+export interface AuthServiceOptions {
+    user?: UserSchema | null
+    enabled?: boolean
+}
+
+export default class AuthService {
+    public static __container_entry_key = 'AuthService'
+    public user: UserSchema | null
+    public enabled: boolean = false
+
+    constructor(options: AuthServiceOptions = {}) {
+        this.user = options.user || null
+        this.enabled = options.enabled || false
+    }
+
+    public async logout(options?: LogoutOptions): Promise<void> {
+        const [error] = await fetcher.try('/api/auth/logout', { method: 'POST' })
+
+        if (error) {
+            return
+        }
+
+        window.location.href = options?.redirect || '/'
+    }
+}
+
