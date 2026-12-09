@@ -2,8 +2,13 @@ import { config, defineAuthHandler } from '@sidekick-coder/zenith-kit/server'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 import { configSchema } from '#shared/schemas/configSchema.ts'
 
-export default defineAuthHandler(async ({ body, acl }) => {
-    acl.authorize('update', 'Config', { key: 'auth' })
+export default defineAuthHandler(async ({ body, middleware }) => {
+    await middleware('authenticate')
+
+    await middleware('authorize', {
+        action: 'update',
+        subject: 'AuthConfig',
+    })
 
     const payload = validator.validate(body, configSchema)
 

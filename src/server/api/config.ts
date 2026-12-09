@@ -1,7 +1,12 @@
 import { config, defineAuthHandler } from '@sidekick-coder/zenith-kit/server'
 
-export default defineAuthHandler(async ({ acl }) => {
-    acl.authorize('read', 'Config', { key: 'auth' })
+export default defineAuthHandler(async ({ middleware }) => {
+    await middleware('authenticate')
+
+    await middleware('authorize', {
+        action: 'read',
+        subject: 'AuthConfig',
+    })
 
     const values = config.get('auth', {})
 
