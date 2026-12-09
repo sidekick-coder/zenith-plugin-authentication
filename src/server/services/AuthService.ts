@@ -10,9 +10,13 @@ import UserAlreadyExists from '#shared/exceptions/UserAlreadyExists.ts'
 
 export interface AuthServiceOptions {
     debug?: boolean
+
     verificationEnabled?: boolean
     registrationEnabled?: boolean
     tokenExpires?: string
+    cookieName?: string
+    headerName?: string
+
 
     logger?: LoggerService
     notifyer?: NotifyProvider 
@@ -24,22 +28,33 @@ export interface AuthServiceOptions {
 export default class AuthService {
     public static __container_entry_key = 'AuthService'
 
+    public debug: boolean
+    public logger: LoggerService
+
     public users: UserService
     public tokens: TokenService
     public notifyer: NotifyProvider | null
 
+    public cookieName: string
+    public headerName: string
     public verificationEnabled: boolean
     public registrationEnabled: boolean
     public tokenExpires: string
 
     constructor(options: AuthServiceOptions = {}) {
+        this.debug = options.debug ?? false
+        this.logger = options.logger || new LoggerService()
+
         this.users = options.users || new UserService()
         this.notifyer = options.notifyer || null
 
         this.tokens = options.tokens || new TokenService()
-        this.verificationEnabled = options.verificationEnabled || false
-        this.registrationEnabled = options.registrationEnabled || true
-        this.tokenExpires = options.tokenExpires || '1h'
+        this.verificationEnabled = options.verificationEnabled ?? false
+        this.registrationEnabled = options.registrationEnabled ?? true
+        this.tokenExpires = options.tokenExpires ?? '1h'
+
+        this.cookieName = options.cookieName || 'authorization'
+        this.headerName = options.headerName || 'Authorization'
     }
 
     public static create() {
@@ -48,6 +63,7 @@ export default class AuthService {
 
     async login(username: string, password: string) {
         const user = await this.users.findByUsername(username)
+            || await this.users.findByEmail(username)
 
         if (!user) {
             throw new NotFound('User')
@@ -137,12 +153,9 @@ export default class AuthService {
         })
     }
 
-    async register(payload: UserCreateSchema) {
+    // create user ignoring registrationEnabled flag, used for admin user creation
+    async create(payload: UserCreateSchema) {
         const { username, email, password } = payload
-
-        if (!this.registrationEnabled) {
-            throw new BaseException('Registration is disabled', 403)
-        }
 
         let exists = await this.users.findByUsername(username)
 
@@ -177,6 +190,14 @@ export default class AuthService {
         }
 
         return user
+    }
+
+    public async register(payload: UserCreateSchema) {
+        if (!this.registrationEnabled) {
+            throw new BaseException('Registration is disabled', 403)
+        }
+
+        return this.create(payload)
     }
 
 

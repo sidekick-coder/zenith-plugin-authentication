@@ -10,5 +10,4 @@ export default defineListener('router:registered', ({ router }) => {
         prefix: '/api/auth',
         directory: path.resolve(import.meta.dirname, '../api'),
     })
-
 })
