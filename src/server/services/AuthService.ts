@@ -1,12 +1,24 @@
-import { BaseException, NotFound } from '@sidekick-coder/zenith-kit/shared'
-import { config, hasher, makeUrl  } from '@sidekick-coder/zenith-kit/server'
+import { BaseException, LoggerService, NotFound } from '@sidekick-coder/zenith-kit/shared'
+import { hasher, makeUrl  } from '@sidekick-coder/zenith-kit/server'
 import TokenService from './TokenService.ts'
-import type UserService from './UserService'
+import UserService from './UserService.ts'
 import type { UserCreateSchema, UserSchema } from '#shared/schemas/userSchema.ts'
 import NotifyProvider from '#server/providers/NotifyProvider.ts'
 import UserNotVerified from '#shared/exceptions/UserNotVerified.ts'
 import InvalidCredendials from '#shared/exceptions/InvalidCredentials.ts'
 import UserAlreadyExists from '#shared/exceptions/UserAlreadyExists.ts'
+
+export interface AuthServiceOptions {
+    debug?: boolean
+    verificationEnabled?: boolean
+    registrationEnabled?: boolean
+    tokenExpires?: string
+
+    logger?: LoggerService
+    notifyer?: NotifyProvider 
+    tokens?: TokenService 
+    users?: UserService
+}
 
 
 export default class AuthService {
@@ -14,15 +26,20 @@ export default class AuthService {
 
     public users: UserService
     public tokens: TokenService
-    public notifyer: NotifyProvider
+    public notifyer: NotifyProvider | null
 
     public verificationEnabled: boolean
     public registrationEnabled: boolean
+    public tokenExpires: string
 
-    constructor() {
-        this.tokens = new TokenService()
-        this.verificationEnabled = false 
-        this.registrationEnabled = false
+    constructor(options: AuthServiceOptions = {}) {
+        this.users = options.users || new UserService()
+        this.notifyer = options.notifyer || null
+
+        this.tokens = options.tokens || new TokenService()
+        this.verificationEnabled = options.verificationEnabled || false
+        this.registrationEnabled = options.registrationEnabled || true
+        this.tokenExpires = options.tokenExpires || '1h'
     }
 
     public static create() {
@@ -46,12 +63,10 @@ export default class AuthService {
             throw new InvalidCredendials()
         }
 
-        const expires = config.get('auth.token_expires', '7d')
-
         const token = await this.tokens.generate({
             type: 'access',
             user_id: String(user.id),
-            expires,
+            expires: this.tokenExpires,
         })
 
         return {
@@ -123,8 +138,6 @@ export default class AuthService {
     }
 
     async register(payload: UserCreateSchema) {
-        const verificationEnabled = config.get('auth.enable_email_verification', false)
-
         const { username, email, password } = payload
 
         if (!this.registrationEnabled) {
@@ -153,13 +166,13 @@ export default class AuthService {
             throw new BaseException('Email verification is enabled but no notifyer is set', 500)
         }
 
-        if (verificationEnabled) {
+        if (this.verificationEnabled) {
             data.verified_at = null
         }
 
         const user = await this.users.create(data)
 
-        if (verificationEnabled) {
+        if (this.verificationEnabled) {
             await this.sendVerificationEmail(user)
         }
 
