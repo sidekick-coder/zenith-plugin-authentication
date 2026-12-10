@@ -12,6 +12,14 @@ export default defineHandlerMiddleware(async (ctx) => {
         user: ctx['auth:user'],
     }
 
+    if (!auth.config.enabled) {
+        if (auth.debug) {
+            auth.logger.info('authentication disabled; access allowed', log)
+        }
+
+        return
+    }
+
     let user = ctx['auth:user'] as UserSchema | undefined | null
 
     if (user) {

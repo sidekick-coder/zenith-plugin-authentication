@@ -1,4 +1,4 @@
-import { container, defineListener } from '@sidekick-coder/zenith-kit/client'
+import { config, container, defineListener } from '@sidekick-coder/zenith-kit/client'
 import AuthService from '#client/services/AuthService.ts'
 import type { UserSchema } from '#shared/schemas/userSchema.ts'
 
@@ -11,7 +11,10 @@ export default defineListener('plugins:loaded', async () => {
         user = state['auth:user']
     }
 
-    const auth = new AuthService({ user })
+    const auth = new AuthService({
+        user,
+        config: config.get('auth', {}),
+    })
 
     if (!auth.user) {
         await auth.authenticate()

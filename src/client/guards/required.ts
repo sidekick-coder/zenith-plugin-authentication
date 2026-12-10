@@ -1,4 +1,4 @@
-import { defineGuard, config } from '@sidekick-coder/zenith-kit/client'
+import { defineGuard, config, logger } from '@sidekick-coder/zenith-kit/client'
 import auth from '#client/facades/auth.ts'
 
 export interface AuthGuardOptions {
@@ -7,6 +7,20 @@ export interface AuthGuardOptions {
 
 export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
     const { to } = ctx
+
+    const enabled = auth.config.enabled
+    const debug = auth.config.debug
+
+    if (!enabled) {
+        if (debug) {
+            logger.debug('authentication disabled; access allowed', {
+                url: to.fullPath,
+                guard: 'auth:required',
+            })
+        }
+
+        return true
+    }
 
     let redirect =  `/auth/login?redirect=${encodeURIComponent(to.fullPath)}`
 

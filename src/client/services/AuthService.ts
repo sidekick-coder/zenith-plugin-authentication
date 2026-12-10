@@ -1,4 +1,7 @@
 import { fetcher } from '@sidekick-coder/zenith-kit/client'
+import { validator } from '@sidekick-coder/zenith-kit/shared'
+import { configSchema } from '#shared/schemas/configSchema.ts'
+import type { ConfigSchema } from '#shared/schemas/configSchema.ts'
 import type { UserSchema } from '#shared/schemas/userSchema.ts'
 
 interface LogoutOptions {
@@ -7,17 +10,17 @@ interface LogoutOptions {
 
 export interface AuthServiceOptions {
     user?: UserSchema | null
-    enabled?: boolean
+    config?: ConfigSchema
 }
 
 export default class AuthService {
     public static __container_entry_key = 'AuthService'
     public user: UserSchema | null
-    public enabled: boolean = false
+    public config: ConfigSchema
 
     constructor(options: AuthServiceOptions = {}) {
         this.user = options.user || null
-        this.enabled = options.enabled || false
+        this.config = validator.validate(options.config ?? {}, configSchema)
     }
 
     public async logout(options?: LogoutOptions): Promise<void> {
