@@ -1,41 +1,36 @@
-<!-- <script setup lang="ts"> -->
-<!-- import { LoaderCircle } from 'lucide-vue-next' -->
-<!-- import { useForm } from 'vee-validate' -->
-<!-- import { toTypedSchema } from '@vee-validate/valibot' -->
-<!-- import * as v from 'valibot' -->
-<!-- import { ref } from 'vue' -->
-<!-- import { toast } from 'vue-sonner' -->
-<!-- import { FormTextField, Button } from '@sidekick-coder/zenith-kit/components' -->
-<!-- import { fetcher } from '@sidekick-coder/zenith-kit/client' -->
-<!-- import AuthLayout from '#client/layouts/AuthLayout.vue' -->
-<!---->
-<!-- const isLoading = ref(false) -->
-<!-- const emailSent = ref(false) -->
-<!---->
-<!-- const { handleSubmit } = useForm({ -->
-<!--     validationSchema: toTypedSchema( -->
-<!--         v.object({ email: v.pipe(v.string(), v.email()), })), -->
-<!-- }) -->
-<!---->
-<!-- const onSubmit = handleSubmit(async (data) => { -->
-<!--     isLoading.value = true -->
-<!---->
-<!--     const [error] = await fetcher.try('/api/auth/forget-password', { -->
-<!--         method: 'POST', -->
-<!--         data, -->
-<!--     }) -->
-<!---->
-<!--     isLoading.value = false -->
-<!---->
-<!--     if (error) { -->
-<!--         return -->
-<!--     } -->
-<!---->
-<!--     emailSent.value = true -->
-<!---->
-<!--     toast.success($t('Password reset email sent!')) -->
-<!-- }) -->
-<!-- </script> -->
+<script setup lang="ts">
+import { ref } from 'vue'
+import { FormTextField, ZBtn } from '@sidekick-coder/zenith-kit/components'
+import { fetcher, toast, useForm } from '@sidekick-coder/zenith-kit/client'
+import { validator } from '@sidekick-coder/zenith-kit/shared'
+import AuthLayout from '#client/layouts/AuthLayout.vue'
+
+const isLoading = ref(false)
+const emailSent = ref(false)
+
+const schema = validator.create(v => v.object({ email: v.pipe(v.string(), v.email()) }))
+
+const { handleSubmit } = useForm(schema)
+
+const onSubmit = handleSubmit(async (data) => {
+    isLoading.value = true
+
+    const [error] = await fetcher.try('/api/auth/forget-password', {
+        method: 'POST',
+        data,
+    })
+
+    isLoading.value = false
+
+    if (error) {
+        return
+    }
+
+    emailSent.value = true
+
+    toast.success($t('Password reset email sent!'))
+})
+</script>
 
 <template>
     <AuthLayout
@@ -57,17 +52,14 @@
                     autofocus
                 />
 
-                <Button
+                <z-btn
                     type="submit"
                     class="w-full"
                     :disabled="isLoading"
+                    :loading="isLoading"
                 >
-                    <LoaderCircle
-                        v-if="isLoading"
-                        class="mr-2 h-4 w-4 animate-spin"
-                    />
                     {{ $t('Send Reset Link') }}
-                </Button>
+                </z-btn>
             </div>
 
             <div class="text-center text-sm">

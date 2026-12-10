@@ -3,13 +3,6 @@ import { vite } from './vite.ts'
 
 
 async function main(){
-    await tsdown({
-        index: 'src/server/expose.ts',
-        folders: ['src/server/facades'],
-        outDir: 'dist/expose-server',
-        tsconfig: 'tsconfig.server.json',
-        externals: ['@sidekick-coder/zenith-kit']
-    })
 
     await tsdown({
         index: 'src/shared/expose.ts',
@@ -19,13 +12,26 @@ async function main(){
         externals: ['@sidekick-coder/zenith-kit']
     })
 
-    await vite({
-        name: 'expose',
-        index: 'src/client/expose.ts',
-        folders: ['src/client/utils'],
-        outDir: 'dist/expose-client',
-        externals: ['@sidekick-coder/zenith-kit'],
+    await tsdown({
+        index: 'src/server/expose.ts',
+        folders: [
+            'src/server/events',
+            'src/server/facades',
+            'src/server/services',
+            'src/server/providers',
+        ],
+        outDir: 'dist/expose-server',
+        tsconfig: 'tsconfig.server.json',
+        externals: ['@sidekick-coder/zenith-kit']
     })
+
+    // await vite({
+    //     name: 'expose',
+    //     index: 'src/client/expose.ts',
+    //     folders: ['src/client/utils'],
+    //     outDir: 'dist/expose-client',
+    //     externals: ['@sidekick-coder/zenith-kit'],
+    // })
 }
 
 main().catch((err) => {

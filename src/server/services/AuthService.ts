@@ -61,6 +61,16 @@ export default class AuthService {
         return new AuthService()
     }
 
+    public setNotifyer(notifyer: NotifyProvider) {
+        this.notifyer = notifyer
+
+        if (this.debug) {
+            this.logger.debug('Notifyer service set')
+        }
+
+        console.log({ notifyer })
+    }
+
     async login(username: string, password: string) {
         const user = await this.users.findByUsername(username)
             || await this.users.findByEmail(username)
@@ -118,6 +128,12 @@ export default class AuthService {
             throw new BaseException('Email notifyer is set', 500)
         }
 
+        if (!user.email) {
+            throw new BaseException('User does not have an email', 400)
+        }
+
+        const email = user.email
+
         const token = await this.tokens.generate({
             user_id: String(user.id),
             type: 'verify-email',
@@ -129,13 +145,21 @@ export default class AuthService {
 
         await this.notifyer.sendEmailVerification({
             user,
+            email,
             url
         })
     }
 
     public async sendPasswordResetEmail(user: UserSchema): Promise<void> {
+        console.log('sendPasswordResetEmail', { user })
         if (!this.notifyer) {
             throw new BaseException('Email notifyer is set', 500)
+        }
+
+        const email = user.email 
+
+        if (!email) {
+            throw new BaseException('User does not have an email', 400)
         }
 
         const token = await this.tokens.generate({
@@ -149,8 +173,13 @@ export default class AuthService {
 
         await this.notifyer.sendPasswordReset({
             user,
+            email,
             url
         })
+
+        if (this.debug) {
+            this.logger.debug(`Password reset email sent to ${email} with token ${token.value}`)
+        }
     }
 
     // create user ignoring registrationEnabled flag, used for admin user creation
