@@ -11,6 +11,11 @@
         "noUncheckedSideEffectImports": true,
         "strictPropertyInitialization": false,
         "baseUrl": ".",
+        "paths": {
+            "vue": [
+                "node_modules/vue/dist/vue.d.ts"
+            ]
+        },
         "lib": [
             "es2023",
             "dom",

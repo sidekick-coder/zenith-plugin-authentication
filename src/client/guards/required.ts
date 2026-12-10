@@ -24,13 +24,9 @@ export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
         exclude.push(...config.get('auth.exclude_routes'))
     }
 
-    console.log('required auth', auth, exclude, to.path)
-
     if (!auth.user) {
         await auth.authenticate()
     }
-
-    console.log('required auth', auth.user, exclude, to.path)
 
     if (!auth.user && !exclude.includes(to.path)) {
         return redirect

@@ -22,8 +22,6 @@ export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
         await auth.authenticate()
     }
 
-    console.log('guest', auth.user, to.path)
-
     if (auth.user) {
         return redirect
     }
