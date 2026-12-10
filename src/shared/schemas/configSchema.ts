@@ -1,13 +1,17 @@
 import { validator } from '@sidekick-coder/zenith-kit/shared'
-import type { ValidatorOutput } from '@sidekick-coder/zenith-kit/shared'
+import type { ValidatorInput, ValidatorOutput } from '@sidekick-coder/zenith-kit/shared'
 
 export interface ConfigSchema extends ValidatorOutput<typeof configSchema> { }
+export interface ConfigSchemaInput extends ValidatorInput<typeof configSchema> { }
 
 export function configSchema() {
     return validator.create(v => v.object({
-        debug: v.optional(v.boolean()),
-        verification_enabled: v.optional(v.boolean()),
-        registration_enabled: v.optional(v.boolean()),
-        token_expires: v.optional(v.string()),
+        enabled: v.optional(v.boolean(), true),
+        debug: v.optional(v.boolean(), false),
+        verification_enabled: v.optional(v.boolean(), false),
+        registration_enabled: v.optional(v.boolean(), true),
+        token_expires: v.optional(v.string(), '1h'),
+        cookie_name: v.optional(v.string(), 'authorization'),
+        header_name: v.optional(v.string(), 'Authorization'),
     }))
 }

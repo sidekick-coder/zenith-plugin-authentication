@@ -1,7 +1,9 @@
-import { BaseException, LoggerService, NotFound } from '@sidekick-coder/zenith-kit/shared'
+import { BaseException, LoggerService, NotFound, validator } from '@sidekick-coder/zenith-kit/shared'
 import { hasher, makeUrl  } from '@sidekick-coder/zenith-kit/server'
 import TokenService from './TokenService.ts'
 import UserService from './UserService.ts'
+import { configSchema } from '#shared/schemas/configSchema.ts'
+import type { ConfigSchema, ConfigSchemaInput } from '#shared/schemas/configSchema.ts'
 import type { UserCreateSchema, UserSchema } from '#shared/schemas/userSchema.ts'
 import NotifyProvider from '#server/providers/NotifyProvider.ts'
 import UserNotVerified from '#shared/exceptions/UserNotVerified.ts'
@@ -10,13 +12,7 @@ import UserAlreadyExists from '#shared/exceptions/UserAlreadyExists.ts'
 
 export interface AuthServiceOptions {
     debug?: boolean
-
-    verificationEnabled?: boolean
-    registrationEnabled?: boolean
-    tokenExpires?: string
-    cookieName?: string
-    headerName?: string
-
+    config?: ConfigSchemaInput
 
     logger?: LoggerService
     notifyer?: NotifyProvider 
@@ -29,32 +25,32 @@ export default class AuthService {
     public static __container_key = 'AuthService'
 
     public debug: boolean
+    public config: ConfigSchema
     public logger: LoggerService
 
     public users: UserService
     public tokens: TokenService
     public notifyer: NotifyProvider | null
 
-    public cookieName: string
-    public headerName: string
-    public verificationEnabled: boolean
-    public registrationEnabled: boolean
-    public tokenExpires: string
-
     constructor(options: AuthServiceOptions = {}) {
         this.debug = options.debug ?? false
+
+        this.config = validator.validate(options.config ?? {}, configSchema)
+
         this.logger = options.logger || new LoggerService()
 
         this.users = options.users || new UserService()
         this.notifyer = options.notifyer || null
 
         this.tokens = options.tokens || new TokenService()
-        this.verificationEnabled = options.verificationEnabled ?? false
-        this.registrationEnabled = options.registrationEnabled ?? true
-        this.tokenExpires = options.tokenExpires ?? '1h'
+    }
 
-        this.cookieName = options.cookieName || 'authorization'
-        this.headerName = options.headerName || 'Authorization'
+    get cookieName() {
+        return this.config.cookie_name
+    }
+
+    get headerName() {
+        return this.config.header_name
     }
 
     public static create() {
@@ -67,11 +63,13 @@ export default class AuthService {
         if (this.debug) {
             this.logger.debug('Notifyer service set')
         }
-
-        console.log({ notifyer })
     }
 
     async login(username: string, password: string) {
+        if (!this.config.enabled) {
+            throw new BaseException('Authentication is disabled', 403)
+        }
+
         const user = await this.users.findByUsername(username)
             || await this.users.findByEmail(username)
 
@@ -79,7 +77,7 @@ export default class AuthService {
             throw new NotFound('User')
         }
 
-        if (this.verificationEnabled && !user.verified_at) {
+        if (this.config.verification_enabled && !user.verified_at) {
             throw new UserNotVerified()
         }
 
@@ -92,7 +90,7 @@ export default class AuthService {
         const token = await this.tokens.generate({
             type: 'access',
             user_id: String(user.id),
-            expires: this.tokenExpires,
+            expires: this.config.token_expires,
         })
 
         return {
@@ -151,7 +149,6 @@ export default class AuthService {
     }
 
     public async sendPasswordResetEmail(user: UserSchema): Promise<void> {
-        console.log('sendPasswordResetEmail', { user })
         if (!this.notifyer) {
             throw new BaseException('Email notifyer is set', 500)
         }
@@ -204,17 +201,17 @@ export default class AuthService {
             verified_at: new Date() as Date | string | null
         }
 
-        if (this.verificationEnabled && !this.notifyer) {
+        if (this.config.verification_enabled && !this.notifyer) {
             throw new BaseException('Email verification is enabled but no notifyer is set', 500)
         }
 
-        if (this.verificationEnabled) {
+        if (this.config.verification_enabled) {
             data.verified_at = null
         }
 
         const user = await this.users.create(data)
 
-        if (this.verificationEnabled) {
+        if (this.config.verification_enabled) {
             await this.sendVerificationEmail(user)
         }
 
@@ -222,7 +219,7 @@ export default class AuthService {
     }
 
     public async register(payload: UserCreateSchema) {
-        if (!this.registrationEnabled) {
+        if (!this.config.enabled || !this.config.registration_enabled) {
             throw new BaseException('Registration is disabled', 403)
         }
 

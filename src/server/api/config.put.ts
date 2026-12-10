@@ -12,10 +12,13 @@ export default defineHandler(async ({ body, middleware }) => {
 
     const payload = validator.validate(body, configSchema)
 
+    config.set('auth.enabled', payload.enabled)
     config.set('auth.debug', payload.debug)
     config.set('auth.verification_enabled', payload.verification_enabled)
     config.set('auth.registration_enabled', payload.registration_enabled)
     config.set('auth.token_expires', payload.token_expires)
+    config.set('auth.cookie_name', payload.cookie_name)
+    config.set('auth.header_name', payload.header_name)
 
     return config.get('auth', {})
 })

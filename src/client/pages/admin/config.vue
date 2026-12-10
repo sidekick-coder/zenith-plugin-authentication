@@ -85,6 +85,12 @@ onMounted(load)
             </CardHeader>
             <CardContent class="space-y-4">
                 <FormSwitch
+                    name="enabled"
+                    :label="$t('Enabled')"
+                    :hint="$t('Enable authentication (login and registration)')"
+                    :disabled="loading || saving"
+                />
+                <FormSwitch
                     name="debug"
                     :label="$t('Debug')"
                     :hint="$t('Enable debug logs')"
