@@ -1,6 +1,7 @@
 import { config, defineHandler } from '@sidekick-coder/zenith-kit/server'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 import { configSchema } from '#shared/schemas/configSchema.ts'
+import auth from '#server/facades/auth.ts'
 
 export default defineHandler(async ({ body, middleware }) => {
     await middleware('authenticate')
@@ -19,6 +20,8 @@ export default defineHandler(async ({ body, middleware }) => {
     config.set('auth.token_expires', payload.token_expires)
     config.set('auth.cookie_name', payload.cookie_name)
     config.set('auth.header_name', payload.header_name)
+
+    auth.setConfig(payload)
 
     return config.get('auth', {})
 })

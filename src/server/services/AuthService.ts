@@ -53,6 +53,14 @@ export default class AuthService {
         return this.config.header_name
     }
 
+    public setConfig(config: ConfigSchemaInput) {
+        this.config = validator.validate(config, configSchema)
+
+        if (this.debug) {
+            this.logger.debug('config updated', this.config)
+        }
+    }
+
     public static create() {
         return new AuthService()
     }
