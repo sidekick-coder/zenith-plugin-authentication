@@ -18,6 +18,7 @@ export default defineListener('router:registered', ({ router }) => {
         exclude: ['admin'],
         strip: ['pages'],
         prefix: '/auth',
+        layout: 'auth',
         guard: guard('auth:guest'),
     })
 
@@ -26,6 +27,6 @@ export default defineListener('router:registered', ({ router }) => {
         strip: ['pages', 'admin'],
         prefix: '/admin/auth',
         layout: 'admin',
-        guard: guard('auth:required'),
+        guard: guard.required('auth:required'),
     })
 })

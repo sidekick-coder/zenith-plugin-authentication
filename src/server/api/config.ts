@@ -1,7 +1,7 @@
-import { config, defineAuthHandler } from '@sidekick-coder/zenith-kit/server'
+import { config, defineHandler } from '@sidekick-coder/zenith-kit/server'
 
-export default defineAuthHandler(async ({ middleware }) => {
-    await middleware('authenticate')
+export default defineHandler(async ({ middleware }) => {
+    await middleware('auth:required')
 
     await middleware('authorize', {
         action: 'read',

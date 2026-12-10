@@ -1,8 +1,8 @@
-import { config, defineAuthHandler } from '@sidekick-coder/zenith-kit/server'
+import { config, defineHandler } from '@sidekick-coder/zenith-kit/server'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 import { configSchema } from '#shared/schemas/configSchema.ts'
 
-export default defineAuthHandler(async ({ body, middleware }) => {
+export default defineHandler(async ({ body, middleware }) => {
     await middleware('authenticate')
 
     await middleware('authorize', {

@@ -1,6 +1,6 @@
 import { defineListener } from '@sidekick-coder/zenith-kit/server'
-import authenticate from '#server/middlewares/authenticate.ts'
+import { lazy } from '@sidekick-coder/zenith-kit/shared'
 
 export default defineListener('services:registered', ({ services }) => {
-    services.middlewares.register('authenticate', authenticate)
+    services.middlewares.register('auth:required', lazy(() => import('#server/middlewares/required.ts')))
 })

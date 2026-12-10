@@ -29,5 +29,28 @@ export default class AuthService {
 
         window.location.href = options?.redirect || '/'
     }
+
+    public async findUser(){
+        const [error, response] = await fetcher.try<{ user: UserSchema | null }>('/api/auth/me')
+
+        if (error) {
+            return null
+        }
+
+        return response?.user || null
+
+    }
+
+    public async authenticate(): Promise<void> {
+        if (this.user) {
+            return
+        }
+
+        this.user = await this.findUser()
+    }
+
+    public async refresh(): Promise<void> {
+        this.user = await this.findUser()
+    }
 }
 

@@ -5,7 +5,7 @@ export interface AuthGuardOptions {
     redirect?: string | ((to: any) => string)
 }
 
-export default defineGuard((ctx, options?: AuthGuardOptions) => {
+export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
     const { to } = ctx
 
     let redirect =  `/auth/login?redirect=${encodeURIComponent(to.fullPath)}`
@@ -23,6 +23,14 @@ export default defineGuard((ctx, options?: AuthGuardOptions) => {
     if (config.has('auth.exclude_routes')) {
         exclude.push(...config.get('auth.exclude_routes'))
     }
+
+    console.log('required auth', auth, exclude, to.path)
+
+    if (!auth.user) {
+        await auth.authenticate()
+    }
+
+    console.log('required auth', auth.user, exclude, to.path)
 
     if (!auth.user && !exclude.includes(to.path)) {
         return redirect

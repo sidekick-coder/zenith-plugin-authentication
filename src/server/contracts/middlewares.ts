@@ -1,6 +1,5 @@
 import type { OmitFirst } from '@sidekick-coder/zenith-kit/shared'
-import type authenticate from '#server/middlewares/authenticate.ts'
 
 export interface AuthMiddlewares {
-    authenticate: OmitFirst<typeof authenticate>
+    'auth:required': OmitFirst<typeof import('#server/middlewares/required.ts').default>;
 }

@@ -26,7 +26,7 @@ export interface AuthServiceOptions {
 
 
 export default class AuthService {
-    public static __container_entry_key = 'AuthService'
+    public static __container_key = 'AuthService'
 
     public debug: boolean
     public logger: LoggerService

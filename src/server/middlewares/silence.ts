@@ -13,13 +13,18 @@ export default defineMiddleware(async ({ request, cookie, client, addContext }) 
         return
     }
 
+
     const user = await auth.authenticate(token)
 
+    const log = {
+        url: request.originalUrl,
+        middleware: 'auth:silence',
+        method: request.method,
+        user: user,
+    }
+
     if (auth.debug) {
-        auth.logger.debug('Authenticated user', {
-            user,
-            token,
-        })
+        auth.logger.debug('user authenticated', log)
     }
 
     if (user) {

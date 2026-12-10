@@ -5,7 +5,7 @@ export interface AuthGuardOptions {
     redirect?: string | ((to: any) => string)
 }
 
-export default defineGuard((ctx, options?: AuthGuardOptions) => {
+export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
     const { to } = ctx
 
     let redirect =  '/'
@@ -18,7 +18,15 @@ export default defineGuard((ctx, options?: AuthGuardOptions) => {
         redirect = options.redirect
     }
 
+    if (!auth.user){
+        await auth.authenticate()
+    }
+
+    console.log('guest', auth.user, to.path)
+
     if (auth.user) {
         return redirect
     }
+
+    return true
 })

@@ -1,9 +1,11 @@
 import path from 'node:path'
-import { defineListener } from '@sidekick-coder/zenith-kit/server'
-import silence from '#server/middlewares/silence.ts'
+import { defineListener, config } from '@sidekick-coder/zenith-kit/server'
+import { lazy } from '@sidekick-coder/zenith-kit/shared'
 
 export default defineListener('router:registered', ({ router }) => {
-    router.use(silence)
+    if (config.get('auth.enable_silence_middleware', false)) {
+        router.use(lazy(() => import('#server/middlewares/silence.ts')))
+    }
 
     router.addSource({
         id: 'authentication',
