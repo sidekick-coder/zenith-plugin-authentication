@@ -9,6 +9,7 @@ import NotifyProvider from '#server/providers/NotifyProvider.ts'
 import UserNotVerified from '#shared/exceptions/UserNotVerified.ts'
 import InvalidCredendials from '#shared/exceptions/InvalidCredentials.ts'
 import UserAlreadyExists from '#shared/exceptions/UserAlreadyExists.ts'
+import User from '#shared/entities/User.ts'
 
 export interface AuthServiceOptions {
     debug?: boolean
@@ -126,7 +127,13 @@ export default class AuthService {
             return null
         }
 
-        return await this.users.findById(token.user_id)
+        const user = await this.users.findById(token.user_id)
+
+        if (user) {
+            return new User(user)
+        }
+
+        return null
     }
 
     public async sendVerificationEmail(user: UserSchema): Promise<void> {

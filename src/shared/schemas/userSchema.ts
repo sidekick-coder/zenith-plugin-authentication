@@ -10,7 +10,7 @@ const date = v.union([v.string(), v.date()])
 
 function userSchema() {
     return v.object({
-        id: v.number(),
+        id: v.string(),
         name: v.optional(v.string()),
         email: v.optional(email),
         username: username,
