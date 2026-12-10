@@ -6,6 +6,6 @@ export default defineListener('menu:registered', ({ menu }) => {
         icon: 'settings',
         group: $t('authentication'),
         layout: 'admin',
-        to: '/auth/config',
+        to: '/admin/auth/config',
     })
 })

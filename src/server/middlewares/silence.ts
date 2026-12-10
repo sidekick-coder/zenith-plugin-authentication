@@ -1,8 +1,7 @@
 import { defineMiddleware } from '@sidekick-coder/zenith-kit/server'
 import auth from '#server/facades/auth.ts'
 
-export default defineMiddleware(async (ctx) => {
-    const { request, cookie } = ctx
+export default defineMiddleware(async ({ request, cookie, client, addContext }) => {
 
     let token = cookie.get(auth.cookieName)
 
@@ -24,6 +23,8 @@ export default defineMiddleware(async (ctx) => {
     }
 
     if (user) {
-        ctx.user = user
+        addContext('auth:user', user)
+
+        client.state.set('auth:user', user)
     }
 })

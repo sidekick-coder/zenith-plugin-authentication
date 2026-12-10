@@ -5,6 +5,7 @@ export default definePlugin(async () => {
     await emmitter.addSource({
         id: 'authentication',
         files: import.meta.glob('./events/*.ts'),
+        
     })
 })
 
