@@ -5,7 +5,7 @@ export default defineListener('plugins:loaded', async () => {
     const auth = new AuthService({
         debug: config.getOne(['auth.debug', 'app.debug'], false),
         verificationEnabled: config.get('auth.verification_enabled', false),
-        registrationEnabled: config.get('auth.registration_enabled', true),
+        registrationEnabled: config.get('auth.registration_enabled', false),
         tokenExpires: config.get('auth.token_expires', '1h'),
 
         logger: logger.child({ label: 'auth' }),

@@ -99,7 +99,7 @@ onMounted(load)
                 <FormSwitch
                     name="registration_enabled"
                     :label="$t('Registration')"
-                    :hint="$t('Allow new users to register')"
+                    :hint="$t('Allow new users to register. all users will have access to the dashboard, for more granular access control, use authorization plugin')"
                     :disabled="loading || saving"
                 />
                 <FormTextField
