@@ -8,4 +8,12 @@ export default defineListener('menu:registered', ({ menu }) => {
         layout: 'admin',
         to: '/admin/auth/config',
     })
+
+    menu.add({
+        label: $t('register'),
+        icon: 'user-plus',
+        group: $t('authentication'),
+        layout: 'admin',
+        to: '/admin/auth/register',
+    })
 })

@@ -7,4 +7,10 @@ export default defineListener('services:registered', ({ services }) => {
         area: 'AdminToolbar',
         component: defineAsyncComponent(() => import('#client/components/AdminUserMenu.vue')),
     })
+
+    services.components.register({
+        id: 'HelloBtn',
+        area: 'hello.buttons',
+        component: defineAsyncComponent(() => import('#client/components/HelloBtn.vue')),
+    })
 })
