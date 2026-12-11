@@ -27,7 +27,7 @@ defineProps({
     },
 })
 
-const userName = computed(() => auth.user?.name || $t('User'))
+const userName = computed(() => auth.user?.name || $t('Guest'))
 const userEmail = computed(() => auth.user?.email || '')
 const userInitials = computed(() => auth.user?.initials || 'U')
 
@@ -66,7 +66,7 @@ async function handleLogout() {
                     </Avatar>
                     <div class="grid flex-1 text-left text-sm leading-tight">
                         <span class="truncate font-medium">{{ userName }}</span>
-                        <span class="truncate text-xs">{{ userEmail }}</span>
+                        <span class="truncate text-xs">{{ userEmail || $t('No email') }}</span>
                     </div>
                 </div>
             </DropdownMenuLabel>
@@ -87,7 +87,17 @@ async function handleLogout() {
             </DropdownMenuGroup>
 
             <DropdownMenuSeparator />
-
+            <DropdownMenuItem
+                v-if="!auth.user"
+                class="cursor-pointer"
+                @click="() => $router.push('/auth/login')"
+            >
+                <Icon
+                    name="LogIn"
+                    class="rotate-180"
+                />
+                {{ $t('Login') }}
+            </DropdownMenuItem>
             <DropdownMenuItem
                 v-if="auth.user"
                 class="cursor-pointer"

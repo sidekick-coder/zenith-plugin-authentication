@@ -17,9 +17,7 @@ const loadingOAuth = ref(false)
 const enableGoogleAuth = config.get('oauth.google_enabled', false)
 
 const schema = validator.create(v => v.object({
-    name: v.pipe(v.string(), v.minLength(3)),
     username: v.pipe(v.string(), v.minLength(3)),
-    email: v.pipe(v.string(), v.email()),
     password: v.pipe(v.string(), v.minLength(6)),
     confirmPassword: v.pipe(v.string(), v.minLength(6)),
 }))
@@ -99,27 +97,11 @@ async function oauthRegister(provider: string) {
     >
         <div class="grid gap-6">
             <FormTextField
-                name="name"
-                :label="$t('Name')"
-                :placeholder="$t('Enter your name')"
-                autocomplete="name"
-                autofocus
-            />
-
-            <FormTextField
                 name="username"
                 :label="$t('Username')"
                 :placeholder="$t('Enter your username')"
                 autocomplete="username"
                 autofocus
-            />
-
-            <FormTextField
-                name="email"
-                type="email"
-                :label="$t('Email')"
-                :placeholder="$t('Enter your email')"
-                autocomplete="email"
             />
 
             <FormTextField

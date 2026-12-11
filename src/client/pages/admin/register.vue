@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormTextField, PageSubtitle, PageTitle, ZBtn } from '@sidekick-coder/zenith-kit/components'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, FormTextField, PageSubtitle, PageTitle, ZBtn } from '@sidekick-coder/zenith-kit/components'
 import { fetcher, toast, toastErrorBag, useForm } from '@sidekick-coder/zenith-kit/client'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 
 const saving = ref(false)
 
 const schema = validator.create(v => v.object({
-    name: v.optional(v.string()),
     username: v.pipe(v.string(), v.minLength(3)),
-    email: v.optional(v.pipe(v.string(), v.email())),
     password: v.pipe(v.string(), v.minLength(6)),
     confirmPassword: v.pipe(v.string(), v.minLength(6)),
 }))
@@ -26,12 +24,7 @@ async function onSuccess() {
 
     const [error] = await fetcher.try('/api/auth/admin-register', {
         method: 'POST',
-        data: {
-            name: values.name,
-            username: values.username,
-            email: values.email,
-            password: values.password,
-        },
+        data: values,
     })
 
     saving.value = false
@@ -68,23 +61,10 @@ const onSubmit = handleSubmit(onSuccess, () => toastErrorBag(errorBag))
             </CardHeader>
             <CardContent class="space-y-4">
                 <FormTextField
-                    name="name"
-                    :label="$t('Name')"
-                    :disabled="saving"
-                    autocomplete="name"
-                />
-                <FormTextField
                     name="username"
                     :label="$t('Username')"
                     :disabled="saving"
                     autocomplete="username"
-                />
-                <FormTextField
-                    name="email"
-                    type="email"
-                    :label="$t('Email')"
-                    :disabled="saving"
-                    autocomplete="email"
                 />
                 <FormTextField
                     name="password"
@@ -100,14 +80,17 @@ const onSubmit = handleSubmit(onSuccess, () => toastErrorBag(errorBag))
                     :disabled="saving"
                     autocomplete="new-password"
                 />
+            </CardContent>
+
+            <CardFooter class="flex justify-end">
                 <ZBtn
                     type="submit"
                     :loading="saving"
                     :disabled="saving"
                 >
-                    {{ $t('Create user') }}
+                    {{ $t('Create') }}
                 </ZBtn>
-            </CardContent>
+            </CardFooter>
         </Card>
     </form>
 </template>

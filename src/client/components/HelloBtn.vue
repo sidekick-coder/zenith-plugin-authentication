@@ -41,7 +41,7 @@ async function handleLogout() {
         </div>
 
         <div
-            v-if="isLoggedIn"
+            v-if="isLoggedIn || !auth.config.enabled"
             class="group transform transition-all duration-300 hover:scale-105 hover:-translate-y-1"
         >
             <z-btn

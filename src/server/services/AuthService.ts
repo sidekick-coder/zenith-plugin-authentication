@@ -67,10 +67,6 @@ export default class AuthService {
     }
 
     async login(username: string, password: string) {
-        if (!this.config.enabled) {
-            throw new BaseException('Authentication is disabled', 403)
-        }
-
         const user = await this.users.findByUsername(username)
             || await this.users.findByEmail(username)
 

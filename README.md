@@ -3,6 +3,7 @@
 - feat: migrate email verification pages 
 - feat: setup flow
 - feat: register admin page
+- featL integration with tokens plugin
 
 - test: clean installation and setup flow
 

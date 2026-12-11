@@ -109,7 +109,7 @@ onMounted(load)
                 <FormSwitch
                     name="enabled"
                     :label="$t('Enabled')"
-                    :hint="$t('Enable authentication (login and registration)')"
+                    :hint="$t('Enable authentication, make sure to have at least one user registered before enabling authentication')"
                     :disabled="loading || saving"
                 />
                 <FormSelect
@@ -121,12 +121,12 @@ onMounted(load)
                     :disabled="loading || saving"
                     :options="logLevels"
                 />
-                <FormSwitch
-                    name="verification_enabled"
-                    :label="$t('Email verification')"
-                    :hint="$t('Require users to verify their email address')"
-                    :disabled="loading || saving"
-                />
+                <!-- <FormSwitch -->
+                <!--     name="verification_enabled" -->
+                <!--     :label="$t('Email verification')" -->
+                <!--     :hint="$t('Require users to verify their email address')" -->
+                <!--     :disabled="loading || saving" -->
+                <!-- /> -->
                 <FormSwitch
                     name="registration_enabled"
                     :label="$t('Registration')"

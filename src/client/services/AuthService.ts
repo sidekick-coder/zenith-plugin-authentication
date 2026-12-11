@@ -1,6 +1,6 @@
 import { fetcher, logger } from '@sidekick-coder/zenith-kit/client'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
-import type LoggerService from '@sidekick-coder/zenith-kit/shared/services/LoggerService.ts'
+import type { LoggerService } from '@sidekick-coder/zenith-kit/shared'
 import { configSchema } from '#shared/schemas/configSchema.ts'
 import type { ConfigSchema } from '#shared/schemas/configSchema.ts'
 import type { UserSchema } from '#shared/schemas/userSchema.ts'
