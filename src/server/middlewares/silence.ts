@@ -3,13 +3,11 @@ import auth from '#server/facades/auth.ts'
 
 export default defineMiddleware(async ({ request, cookie, client, addContext }) => {
     if (!auth.config.enabled) {
-        if (auth.debug) {
-            auth.logger.info('authentication disabled; access allowed', {
-                url: request.originalUrl,
-                middleware: 'auth:silence',
-                method: request.method,
-            })
-        }
+        auth.logger.info('authentication disabled; access allowed', {
+            url: request.originalUrl,
+            middleware: 'auth:silence',
+            method: request.method,
+        })
 
         return
     }
@@ -34,9 +32,7 @@ export default defineMiddleware(async ({ request, cookie, client, addContext }) 
         user: user,
     }
 
-    if (auth.debug) {
-        auth.logger.debug('user authenticated', log)
-    }
+    auth.logger.debug('user authenticated', log)
 
     if (user) {
         addContext('auth:user', user)

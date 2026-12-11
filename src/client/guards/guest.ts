@@ -9,15 +9,11 @@ export default defineGuard(async (ctx, options?: AuthGuardOptions) => {
     const { to } = ctx
 
     const enabled = auth.config.enabled
-    const debug = auth.config.debug
-
     if (!enabled) {
-        if (debug) {
-            console.info('authentication disabled; access allowed', {
-                url: to.fullPath,
-                guard: 'auth:guest',
-            })
-        }
+        auth.logger.info('authentication disabled; access allowed', {
+            url: to.fullPath,
+            guard: 'auth:guest',
+        })
 
         return true
     }

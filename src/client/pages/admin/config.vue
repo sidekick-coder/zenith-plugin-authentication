@@ -1,11 +1,33 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormSwitch, FormTextField, PageTitle, PageSubtitle, ZBtn, ZIcon } from '@sidekick-coder/zenith-kit/components'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormSelect, FormSwitch, FormTextField, PageTitle, PageSubtitle, ZBtn, ZIcon } from '@sidekick-coder/zenith-kit/components'
 import { fetcher, toast, toastErrorBag, useForm } from '@sidekick-coder/zenith-kit/client'
 import { configSchema } from '#shared/schemas/configSchema.ts'
 
 const loading = ref(false)
 const saving = ref(false)
+const logLevels = [
+    {
+        value: 'error',
+        label: 'Error',
+    },
+    {
+        value: 'warn',
+        label: 'Warning',
+    },
+    {
+        value: 'info',
+        label: 'Info',
+    },
+    {
+        value: 'debug',
+        label: 'Debug',
+    },
+    {
+        value: 'verbose',
+        label: 'Verbose',
+    },
+]
 
 const { handleSubmit, resetForm, values, errorBag } = useForm(configSchema())
 
@@ -90,11 +112,14 @@ onMounted(load)
                     :hint="$t('Enable authentication (login and registration)')"
                     :disabled="loading || saving"
                 />
-                <FormSwitch
-                    name="debug"
-                    :label="$t('Debug')"
-                    :hint="$t('Enable debug logs')"
+                <FormSelect
+                    name="log_level"
+                    label-key="label"
+                    value-key="value"
+                    :label="$t('Log level')"
+                    :hint="$t('Logging level: error, warn, info, debug, or verbose')"
                     :disabled="loading || saving"
+                    :options="logLevels"
                 />
                 <FormSwitch
                     name="verification_enabled"

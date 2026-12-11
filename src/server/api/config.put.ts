@@ -14,7 +14,7 @@ export default defineHandler(async ({ body, middleware }) => {
     const payload = validator.validate(body, configSchema)
 
     config.set('auth.enabled', payload.enabled)
-    config.set('auth.debug', payload.debug)
+    config.set('auth.log_level', payload.log_level)
     config.set('auth.verification_enabled', payload.verification_enabled)
     config.set('auth.registration_enabled', payload.registration_enabled)
     config.set('auth.token_expires', payload.token_expires)
@@ -22,6 +22,7 @@ export default defineHandler(async ({ body, middleware }) => {
     config.set('auth.header_name', payload.header_name)
 
     auth.setConfig(payload)
+    auth.logger.setLevel(payload.log_level)
 
     return config.get('auth', {})
 })

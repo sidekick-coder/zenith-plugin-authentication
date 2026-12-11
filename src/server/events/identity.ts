@@ -1,4 +1,4 @@
-import { defineListener  } from '@sidekick-coder/zenith-kit/server'
+import { defineListener } from '@sidekick-coder/zenith-kit/server'
 import type { IdentitySchema } from '@sidekick-coder/zenith-plugin-authorization/shared'
 import { getUser } from '#server/utils/getUser.ts'
 import { getToken } from '#server/utils/getToken.ts'
@@ -22,12 +22,11 @@ export default defineListener('authorization:registered', async ({ authorization
                     attributes: user.serialize()
                 }
 
-                if (auth.debug) {
-                    auth.logger.debug('access identity', identity)
-                }
 
                 return identity
             }
         }
     })
+
+    auth.logger.debug('authorization http resolver registered')
 })

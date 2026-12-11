@@ -1,4 +1,4 @@
-import { config, container, defineListener } from '@sidekick-coder/zenith-kit/client'
+import { config, container, defineListener, logger } from '@sidekick-coder/zenith-kit/client'
 import AuthService from '#client/services/AuthService.ts'
 import type { UserSchema } from '#shared/schemas/userSchema.ts'
 
@@ -14,6 +14,10 @@ export default defineListener('plugins:loaded', async () => {
     const auth = new AuthService({
         user,
         config: config.get('auth', {}),
+        logger: logger.child({
+            level: config.getOne(['auth.log_level', 'app.log_level'], 'info'),
+            label: 'auth',
+        })
     })
 
     if (!auth.user) {

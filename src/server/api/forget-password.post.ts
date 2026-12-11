@@ -11,7 +11,7 @@ export default defineHandler(async ({ body }) => {
 
     const user = await auth.users.findByEmail(data.email)
 
-    if (!user && auth.debug) {
+    if (!user) {
         auth.logger.debug(`Password reset requested for non-existing email: ${data.email}`)
     }
 

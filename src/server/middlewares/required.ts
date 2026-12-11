@@ -13,9 +13,7 @@ export default defineHandlerMiddleware(async (ctx) => {
     }
 
     if (!auth.config.enabled) {
-        if (auth.debug) {
-            auth.logger.info('authentication disabled; access allowed', log)
-        }
+        auth.logger.warn('authentication disabled; access allowed', log)
 
         return
     }
@@ -23,9 +21,7 @@ export default defineHandlerMiddleware(async (ctx) => {
     let user = ctx['auth:user'] as UserSchema | undefined | null
 
     if (user) {
-        if (auth.debug) {
-            auth.logger.debug('authentication success', log)
-        }
+        auth.logger.debug('authentication success', log)
 
         return { user: user, }
     }
@@ -41,16 +37,12 @@ export default defineHandlerMiddleware(async (ctx) => {
     log.user = user
 
     if (!user) {
-        if (auth.debug) {
-            auth.logger.debug('authentication failed', log)
-        }
+        auth.logger.debug('authentication failed', log)
 
         throw new NotAllowed()
     }
 
-    if (auth.debug) {
-        auth.logger.debug('authentication success', log)
-    }
+    auth.logger.debug('authentication success', log)
 
     addContext('auth:user', user)
 

@@ -12,7 +12,6 @@ import UserAlreadyExists from '#shared/exceptions/UserAlreadyExists.ts'
 import User from '#shared/entities/User.ts'
 
 export interface AuthServiceOptions {
-    debug?: boolean
     config?: ConfigSchemaInput
 
     logger?: LoggerService
@@ -25,7 +24,6 @@ export interface AuthServiceOptions {
 export default class AuthService {
     public static __container_key = 'AuthService'
 
-    public debug: boolean
     public config: ConfigSchema
     public logger: LoggerService
 
@@ -34,8 +32,6 @@ export default class AuthService {
     public notifyer: NotifyProvider | null
 
     constructor(options: AuthServiceOptions = {}) {
-        this.debug = options.debug ?? false
-
         this.config = validator.validate(options.config ?? {}, configSchema)
 
         this.logger = options.logger || new LoggerService()
@@ -57,9 +53,7 @@ export default class AuthService {
     public setConfig(config: ConfigSchemaInput) {
         this.config = validator.validate(config, configSchema)
 
-        if (this.debug) {
-            this.logger.debug('config updated', this.config)
-        }
+        this.logger.debug('config updated', this.config)
     }
 
     public static create() {
@@ -69,9 +63,7 @@ export default class AuthService {
     public setNotifyer(notifyer: NotifyProvider) {
         this.notifyer = notifyer
 
-        if (this.debug) {
-            this.logger.debug('Notifyer service set')
-        }
+        this.logger.debug('Notifyer service set')
     }
 
     async login(username: string, password: string) {
@@ -189,9 +181,7 @@ export default class AuthService {
             url
         })
 
-        if (this.debug) {
-            this.logger.debug(`Password reset email sent to ${email} with token ${token.value}`)
-        }
+        this.logger.debug(`Password reset email sent to ${email} with token ${token.value}`)
     }
 
     // create user ignoring registrationEnabled flag, used for admin user creation
