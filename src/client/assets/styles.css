@@ -1,10 +1,7 @@
-@layer theme, base, components, utilities;
-
 @import "@sidekick-coder/zenith-kit/styles.css";
-@import "@sidekick-coder/zenith-kit/theme.css";
 
-@import "tailwindcss/theme.css" layer(utilities) source(none);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tailwindcss" source(none);
+@import "@sidekick-coder/zenith-kit/theme.css";
 
 @source "../components";
 @source "../client";
@@ -12,7 +9,7 @@
 @source "../layouts";
 @source "../composables";
 
-/* @source "../../../node_modules/@sidekick-coder/zenith-kit/dist/components"; */
+/* @source "../../../node_modules/@sidekick-coder/zenith-kit/dist"; */
 /* @source "../../../node_modules/@sidekick-coder/zenith-kit/dist/client"; */
 
 @layer base {

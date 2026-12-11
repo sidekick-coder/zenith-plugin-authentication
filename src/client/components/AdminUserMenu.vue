@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { auth, cn } from '@sidekick-coder/zenith-kit/client'
+import { cn } from '@sidekick-coder/zenith-kit/client'
 import {
     Avatar,
     AvatarFallback,
@@ -13,6 +13,7 @@ import {
     DropdownMenuTrigger,
     ZIcon as Icon,
 } from '@sidekick-coder/zenith-kit/components'
+import auth from '#client/facades/auth.ts'
 
 interface Link {
     label: string

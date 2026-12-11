@@ -125,11 +125,8 @@ async function oauthRegister(provider: string) {
                     type="submit"
                     class="w-full"
                     :disabled="isLoading"
+                    :loading="isLoading"
                 >
-                    <LoaderCircle
-                        v-if="isLoading"
-                        class="mr-2 h-4 w-4 animate-spin"
-                    />
                     {{ $t('Create Account') }}
                 </Button>
 
